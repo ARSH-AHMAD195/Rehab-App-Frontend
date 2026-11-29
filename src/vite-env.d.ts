@@ -13,6 +13,7 @@ interface ImportMetaEnv {
   readonly VITE_APP_VERSION?: string;
   readonly VITE_ADVICE_HISTORY?: string;
   readonly VITE_FOOD_NUTRIENTS?: string;
+  readonly VITE_FOOD_ADMIN?: string;
 }
 
 interface ImportMeta {

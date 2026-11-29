@@ -11,6 +11,7 @@ import type {
   DailyLog,
   Doctor,
   Exercise,
+  FoodRefItem,
   DietPlan,
   Id,
   InvestigationGridRow,
@@ -143,6 +144,15 @@ export const nutritionService = {
     api.patch<DietPlan>(`/doctor/patients/${patientId}/diet-plan`, data),
   getPatientToday: (patientId: Id) => api.get<MealDay>(`/doctor/patients/${patientId}/meals/today`),
   getPatientHistory: (patientId: Id, params: Range = {}) => api.get<{ data: MealHistoryDay[] }>(`/doctor/patients/${patientId}/meals`, params).then((r) => r.data),
+};
+
+/** Draft food list (behind VITE_FOOD_ADMIN). Writes are admin only; 409 when a name is already taken. */
+export type FoodRefBody = Omit<FoodRefItem, 'id'>;
+export const foodReferenceService = {
+  list: () => api.get<{ data: FoodRefItem[] }>('/food-reference').then((r) => r.data),
+  create: (data: FoodRefBody) => api.post<FoodRefItem>('/admin/food-reference', data),
+  update: (id: Id, data: FoodRefBody) => api.put<FoodRefItem>(`/admin/food-reference/${id}`, data),
+  remove: (id: Id) => api.delete<void>(`/admin/food-reference/${id}`),
 };
 
 // ---------- Investigations, triage and care-team alerts (Auth API) ----------

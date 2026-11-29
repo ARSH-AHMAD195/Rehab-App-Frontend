@@ -1,3 +1,8 @@
+import { useQuery } from '@tanstack/react-query';
+import { FOOD_ADMIN } from './features';
+import { qk } from './queryClient';
+import { foodReferenceService } from '../services/apiServices';
+
 /**
  * The AIIMS Bhopal "Fit for Surgery: Indian Diet, Calorie & Protein Reference" (Department of
  * Anaesthesiology, Critical Care & Palliative Medicine). Approximate values for standard home
@@ -64,8 +69,37 @@ export const FOOD_REFERENCE: FoodRef[] = [
   ]),
 ];
 
-/** The reference food a typed name matches exactly (ignoring case and surrounding spaces), if any. */
-export const findFood = (name: string) => {
+/** The list's food a typed name matches exactly (ignoring case and surrounding spaces), if any. */
+export const findFood = (name: string, list: FoodRef[] = FOOD_REFERENCE) => {
   const n = name.trim().toLowerCase();
-  return n ? FOOD_REFERENCE.find((f) => f.name.toLowerCase() === n) : undefined;
+  return n ? list.find((f) => f.name.toLowerCase() === n) : undefined;
+};
+
+/** The foods the doctor's picker uses: the admin's list when VITE_FOOD_ADMIN is on (built-in while loading or on error), else the built-in list with no request. */
+export const useFoodReference = (): FoodRef[] => {
+  const q = useQuery({ queryKey: qk.foodReference, queryFn: foodReferenceService.list, enabled: FOOD_ADMIN });
+  return FOOD_ADMIN && q.data ? q.data : FOOD_REFERENCE;
+};
+
+export type FoodFields = { group: string; name: string; serving: string; kcal: string; proteinG: string };
+export type FoodErrors = Partial<Record<keyof FoodFields, string>>;
+
+const range = (v: string, max: number) => {
+  const n = Number(v);
+  return v.trim() !== '' && Number.isFinite(n) && n >= 0 && n <= max;
+};
+
+/** Client-side mirror of the server's rules (the server decides). `editingId` lets a food keep its own name. */
+export const validateFood = (f: FoodFields, existing: { id?: string; name: string }[], editingId?: string): FoodErrors => {
+  const errors: FoodErrors = {};
+  const group = f.group.trim();
+  const name = f.name.trim();
+  const serving = f.serving.trim();
+  if (!group || group.length > 40) errors.group = 'Enter a group of 1 to 40 characters.';
+  if (!name || name.length > 80) errors.name = 'Enter a name of 1 to 80 characters.';
+  else if (existing.some((e) => e.id !== editingId && e.name.trim().toLowerCase() === name.toLowerCase())) errors.name = 'A food with this name already exists.';
+  if (!serving || serving.length > 60) errors.serving = 'Enter a serving of 1 to 60 characters.';
+  if (!range(f.kcal, 5000)) errors.kcal = 'Enter a number from 0 to 5000.';
+  if (!range(f.proteinG, 500)) errors.proteinG = 'Enter a number from 0 to 500.';
+  return errors;
 };

@@ -8,6 +8,7 @@ import { RouteError } from './components/RouteError';
 import { ProtectedRoute } from './routes/ProtectedRoute';
 import { DashboardLayout } from './layouts/DashboardLayout';
 import { OfflineBanner, PwaPrompts } from './components/pwa/PwaPrompts';
+import { FOOD_ADMIN } from './lib/features';
 import { queryClient } from './lib/queryClient';
 import type { Role } from './types/api';
 
@@ -77,6 +78,7 @@ const routes: RouteObject[] = [
         { path: 'doctors', ...page(() => import('./pages/admin/AdminDoctorsPage'), 'AdminDoctorsPage') },
         { path: 'exercises', ...page(() => import('./pages/admin/AdminExercisesPage'), 'AdminExercisesPage') },
         { path: 'clinical-limits', ...page(() => import('./pages/admin/AdminClinicalLimitsPage'), 'AdminClinicalLimitsPage') },
+        ...(FOOD_ADMIN ? [{ path: 'food-values', ...page(() => import('./pages/admin/AdminFoodValuesPage'), 'AdminFoodValuesPage') }] : []),
       ]),
       { path: '*', element: <Navigate to="/" replace /> },
     ],

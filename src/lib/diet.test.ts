@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { autoNutrients, autoNutrientsFor, emptyOption, foodsComplete, kcalGap, mealValues, newCode, nutrientText, servingsOf, sumMeals, toRows, toSlots, withServings, type SlotRow } from './diet';
+import { autoNutrients, autoNutrientsFor, eatenInMeal, emptyOption, foodsComplete, kcalGap, mealValues, newCode, nutrientText, servingsOf, sumMeals, toRows, toSlots, withServings, type SlotRow } from './diet';
 import type { MealSlot } from '../types/api';
 
 const flags = vi.hoisted(() => ({ food: false }));
@@ -141,6 +141,45 @@ describe('reference servings', () => {
   it('writes the count into the quantity, leaving one serving as it is', () => {
     expect(withServings(1, '1 medium (30 g)')).toBe('1 medium (30 g)');
     expect(withServings(2, '1 medium (30 g)')).toBe('2 × 1 medium (30 g)');
+  });
+});
+
+describe('eatenInMeal', () => {
+  const food = (ticked: boolean, kcal: number | null | undefined, proteinG: number | null | undefined) => ({ ticked, kcal, proteinG });
+
+  it('sums ticked foods as eaten and all foods as the total', () => {
+    expect(eatenInMeal({ options: [food(true, 160, 6), food(false, 150, 9), food(true, 40, 1)] })).toEqual({
+      kcal: 200,
+      protein: 7,
+      totalKcal: 350,
+      totalProtein: 16,
+    });
+  });
+
+  it('gives 0 eaten when nothing is ticked, and the totals still', () => {
+    expect(eatenInMeal({ options: [food(false, 160, 6), food(false, 150, 9)] })).toEqual({ kcal: 0, protein: 0, totalKcal: 310, totalProtein: 15 });
+  });
+
+  it('returns null when any food lacks kcal or protein', () => {
+    expect(eatenInMeal({ options: [food(true, 160, 6), food(true, null, 9)] })).toBeNull();
+    expect(eatenInMeal({ options: [food(true, 160, 6), food(true, 150, undefined)] })).toBeNull();
+    expect(eatenInMeal({ options: [food(false, undefined, undefined)] })).toBeNull();
+  });
+
+  it('is null-safe for a food with no nutrient keys at all', () => {
+    expect(eatenInMeal({ options: [{ ticked: true }] })).toBeNull();
+  });
+
+  it('is null for a meal with no foods', () => {
+    expect(eatenInMeal({ options: [] })).toBeNull();
+  });
+
+  it('returns unrounded sums (MealDay rounds for display)', () => {
+    const r = eatenInMeal({ options: [food(true, 100.4, 3.26), food(false, 9.6, 2.2)] })!;
+    expect(r.kcal).toBeCloseTo(100.4);
+    expect(r.protein).toBeCloseTo(3.26);
+    expect(r.totalKcal).toBeCloseTo(110);
+    expect(r.totalProtein).toBeCloseTo(5.46);
   });
 });
 

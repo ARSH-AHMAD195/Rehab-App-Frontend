@@ -49,6 +49,38 @@ describe('per-food nutrients', () => {
   });
 });
 
+describe('eaten line', () => {
+  const foods = (second: { kcal?: number; proteinG?: number }) =>
+    ({
+      slots: [
+        {
+          ...day.slots[0]!,
+          options: [
+            { code: 'ROTI', label: { en: 'Roti', hi: null }, quantity: '2', kind: 'OPTION', ticked: true, kcal: 80, proteinG: 3 },
+            { code: 'DAL', label: { en: 'Dal', hi: null }, quantity: '1 katori', kind: 'OPTION', ticked: false, ...second },
+          ],
+        },
+      ],
+    }) as unknown as MealDay;
+
+  it('shows what was eaten of the meal total when the flag is on and every food has values', () => {
+    flags.food = true;
+    render(<MealSlots day={foods({ kcal: 150, proteinG: 9 })} onToggle={() => {}} />);
+    expect(screen.getByText('Eaten: 80 of 230 kcal · 3.0 of 12.0 g protein')).toBeInTheDocument();
+  });
+
+  it('is hidden when the flag is off', () => {
+    render(<MealSlots day={foods({ kcal: 150, proteinG: 9 })} onToggle={() => {}} />);
+    expect(screen.queryByText(/^Eaten: /)).not.toBeInTheDocument();
+  });
+
+  it('is hidden when one food has no kcal or protein', () => {
+    flags.food = true;
+    render(<MealSlots day={foods({ proteinG: 9 })} onToggle={() => {}} />);
+    expect(screen.queryByText(/^Eaten: /)).not.toBeInTheDocument();
+  });
+});
+
 describe('meal advice display', () => {
   it('shows the advice to the patient', () => {
     render(<MealSlots day={day} onToggle={() => {}} />);

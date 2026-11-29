@@ -213,6 +213,7 @@ export const hi: Record<string, string> = {
   Protein: 'प्रोटीन',
   '{value} of {target} {unit}': '{target} {unit} में से {value}',
   Eaten: 'खा लिया',
+  'Eaten: {kcal} of {totalKcal} kcal · {protein} of {totalProtein} g protein': 'खाया: {totalKcal} में से {kcal} kcal · {totalProtein} में से {protein} g प्रोटीन',
   '{kcal}% calories · {protein}% protein': '{kcal}% कैलोरी · {protein}% प्रोटीन',
   'Nothing ticked': 'कुछ टिक नहीं किया',
   '{n} g protein': '{n} ग्राम प्रोटीन',

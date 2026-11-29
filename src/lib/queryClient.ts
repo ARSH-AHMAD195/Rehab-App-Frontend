@@ -42,5 +42,6 @@ export const qk = {
   doctors: ['admin', 'doctors'] as const,
   loginRequests: ['loginRequests'] as const,
   investigationTests: ['investigationTests'] as const,
+  foodReference: ['foodReference'] as const,
   myInvestigations: ['my', 'investigations'] as const,
 };

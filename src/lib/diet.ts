@@ -152,3 +152,19 @@ export const toSlots = (rows: SlotRow[]): MealSlot[] => {
 
 /** Nutrients of a food or meal as text: "180 kcal · 3 g". A part that is 0 is left out; both 0 gives "". */
 export const nutrientText = (kcal: number, proteinG: number) => [kcal ? `${kcal} kcal` : '', proteinG ? `${proteinG} g` : ''].filter(Boolean).join(' · ');
+
+/** A meal's eaten and total kcal and protein, summed from its foods. Null for a meal with no foods, or unless every food has both numbers. */
+export const eatenInMeal = (slot: { options: { ticked: boolean; kcal?: number | null; proteinG?: number | null }[] }) => {
+  if (!slot.options.length) return null;
+  const out = { kcal: 0, protein: 0, totalKcal: 0, totalProtein: 0 };
+  for (const o of slot.options) {
+    if (typeof o.kcal !== 'number' || typeof o.proteinG !== 'number') return null;
+    out.totalKcal += o.kcal;
+    out.totalProtein += o.proteinG;
+    if (o.ticked) {
+      out.kcal += o.kcal;
+      out.protein += o.proteinG;
+    }
+  }
+  return out;
+};
