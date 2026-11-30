@@ -14,6 +14,7 @@ vi.mock('../../lib/features', () => ({
   get FOOD_NUTRIENTS() {
     return flags.food;
   },
+  FOOD_ADMIN: false,
 }));
 
 vi.mock('../../services/apiServices', () => ({
@@ -21,6 +22,7 @@ vi.mock('../../services/apiServices', () => ({
     getPatientPlan: (...args: unknown[]) => getPlan(...args),
     updatePatientPlan: (...args: unknown[]) => updatePlan(...args),
   },
+  foodReferenceService: { list: () => Promise.resolve([]) },
   patientService: { get: () => Promise.resolve({ id: 'p1', name: 'Asha Verma' }) },
 }));
 

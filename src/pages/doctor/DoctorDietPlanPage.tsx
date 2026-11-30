@@ -26,7 +26,7 @@ import {
   type SlotRow,
 } from '../../lib/diet';
 import { FOOD_NUTRIENTS } from '../../lib/features';
-import { FOOD_REFERENCE, findFood } from '../../lib/foodReference';
+import { useFoodReference, findFood, type FoodRef } from '../../lib/foodReference';
 import { qk } from '../../lib/queryClient';
 import { Alert, Button, buttonClass, Card, ErrorState, Field, Input, PageHeader, PageLoader, Textarea } from '../../components/ui';
 import { useToast } from '../../components/ui/toast';
@@ -76,6 +76,7 @@ const DietPlanForm = ({ patientId, plan }: { patientId: string; plan: DietPlan }
   const form = useFormErrors();
   const baseId = useId();
   const foodListId = `${baseId}-foods`;
+  const foodList = useFoodReference();
   const backTo = `/doctor/patient/${patientId}?tab=nutrition`;
   const [kcal, setKcal] = useState(String(plan.targets.kcal));
   const [protein, setProtein] = useState(String(plan.targets.proteinG));
@@ -137,7 +138,7 @@ const DietPlanForm = ({ patientId, plan }: { patientId: string; plan: DietPlan }
     setActive(slots.length);
   };
   /** Adds a reference food to the active meal. Only the food: the meal's kcal and protein stay as typed. */
-  const addFood = (food: (typeof FOOD_REFERENCE)[number]) => {
+  const addFood = (food: FoodRef) => {
     if (active === null) return;
     // With per-food nutrients on, the food also fills in its kcal and protein for one serving
     updateSlot(active, {
@@ -201,7 +202,7 @@ const DietPlanForm = ({ patientId, plan }: { patientId: string; plan: DietPlan }
   const gapText = gap < 0 ? `${-gap} kcal short` : gap > 0 ? `${gap} kcal over` : 'matches the target';
 
   const q = query.trim().toLowerCase();
-  const results = q ? FOOD_REFERENCE.filter((f) => f.name.toLowerCase().includes(q)).slice(0, MAX_RESULTS) : [];
+  const results = q ? foodList.filter((f) => f.name.toLowerCase().includes(q)).slice(0, MAX_RESULTS) : [];
   const activeSlot = active === null ? undefined : slots[active];
   const activeName = activeSlot ? activeSlot.en.trim() || `Meal ${active! + 1}` : '';
   const activeFull = !!activeSlot && activeSlot.options.length >= MAX_OPTIONS;
@@ -210,7 +211,7 @@ const DietPlanForm = ({ patientId, plan }: { patientId: string; plan: DietPlan }
     <form noValidate onSubmit={handleSubmit} onChange={form.onChange} className="space-y-4">
       {form.formError && <Alert tone="error">{form.formError}</Alert>}
       <datalist id={foodListId}>
-        {FOOD_REFERENCE.map((f) => (
+        {foodList.map((f) => (
           <option key={f.name} value={f.name} />
         ))}
       </datalist>
@@ -318,7 +319,7 @@ const DietPlanForm = ({ patientId, plan }: { patientId: string; plan: DietPlan }
                           {err(`slots.${i}.options`) && <p className="text-sm text-rose-700">{err(`slots.${i}.options`)}</p>}
                           {s.options.map((o, k) => {
                             const at = `slots.${i}.options.${k}`;
-                            const ref = findFood(o.en);
+                            const ref = findFood(o.en, foodList);
                             const hint = ref && nutrientText(ref.kcal, ref.proteinG);
                             const servings = ref ? servingsOf(o.quantity, ref.serving) : null;
                             return (
@@ -333,7 +334,7 @@ const DietPlanForm = ({ patientId, plan }: { patientId: string; plan: DietPlan }
                                         list={foodListId}
                                         value={o.en}
                                         onChange={(e) => {
-                                          const next = findFood(e.target.value);
+                                          const next = findFood(e.target.value, foodList);
                                           // A reference food fills an empty quantity, or replaces the servings it filled for the previous
                                           // food; a quantity the doctor typed is never overwritten
                                           const refill = !o.quantity.trim() || servings !== null;

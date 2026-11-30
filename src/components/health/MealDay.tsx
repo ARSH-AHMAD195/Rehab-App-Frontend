@@ -2,7 +2,7 @@ import { useId, useState, type ReactNode } from 'react';
 import { CheckCircle2, ChevronDown, Circle } from 'lucide-react';
 import { biText, t } from '../../lib/i18n';
 import { formatDate } from '../../lib/format';
-import { nutrientText } from '../../lib/diet';
+import { eatenInMeal, nutrientText } from '../../lib/diet';
 import { FOOD_NUTRIENTS } from '../../lib/features';
 import { cn } from '../../lib/cn';
 import { Badge, Card } from '../ui';
@@ -36,7 +36,9 @@ export const IntakeBars = ({ day }: { day: MealDay }) => (
  */
 export const MealSlots = ({ day, onToggle, busySlot }: { day: MealDay; onToggle?: (slot: Slot, code: string, ticked: boolean) => void; busySlot?: string | null }) => (
   <div className="grid gap-4 lg:grid-cols-2">
-    {day.slots.map((slot) => (
+    {day.slots.map((slot) => {
+      const eaten = FOOD_NUTRIENTS ? eatenInMeal(slot) : null;
+      return (
       <Card key={slot.code} className={cn(slot.eaten && 'border-teal-300')}>
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
@@ -49,6 +51,16 @@ export const MealSlots = ({ day, onToggle, busySlot }: { day: MealDay; onToggle?
             <Badge>{t('{n} g protein', { n: slot.proteinG })}</Badge>
           </div>
         </div>
+        {eaten && (
+          <p className="mt-2 text-sm text-slate-700" aria-live="polite">
+            {t('Eaten: {kcal} of {totalKcal} kcal · {protein} of {totalProtein} g protein', {
+              kcal: Math.round(eaten.kcal),
+              totalKcal: Math.round(eaten.totalKcal),
+              protein: eaten.protein.toFixed(1),
+              totalProtein: eaten.totalProtein.toFixed(1),
+            })}
+          </p>
+        )}
 
         {slot.advice && (
           <p className="mt-3 whitespace-pre-line rounded-xl bg-teal-50 p-3 text-sm leading-relaxed text-teal-950 [overflow-wrap:anywhere]">
@@ -99,7 +111,8 @@ export const MealSlots = ({ day, onToggle, busySlot }: { day: MealDay; onToggle?
           })}
         </ul>
       </Card>
-    ))}
+      );
+    })}
   </div>
 );
 

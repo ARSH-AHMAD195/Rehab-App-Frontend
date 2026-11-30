@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { Activity, Dumbbell, FlaskConical, Gauge, Heart, KeyRound, LogOut, Stethoscope, UserCircle, UserPlus, Users, Utensils, type LucideIcon } from 'lucide-react';
+import { Activity, Apple, Dumbbell, FlaskConical, Gauge, Heart, KeyRound, LogOut, Stethoscope, UserCircle, UserPlus, Users, Utensils, type LucideIcon } from 'lucide-react';
 import { useSignedInUser, useAuth } from '../context/AuthContext';
 import { MedicalDisclaimer } from '../components/common/MedicalDisclaimer';
 import { ErrorBoundary } from '../components/ErrorBoundary';
@@ -13,6 +13,7 @@ import { showsSideMenu } from '../lib/layout';
 import { firstName, initials } from '../lib/format';
 import { syncLanguage, t, useLang, usePatientLanguage, type Lang } from '../lib/i18n';
 import { LanguageSwitch } from '../components/common/LanguageSwitch';
+import { FOOD_ADMIN } from '../lib/features';
 import { qk } from '../lib/queryClient';
 import { loginCodeService, profileService } from '../services/apiServices';
 import type { Role } from '../types/api';
@@ -41,6 +42,7 @@ const NAV: Record<Role, NavItem[]> = {
     { label: 'Exercise Library', short: 'Exercises', to: '/admin/exercises', icon: Dumbbell },
     { label: 'Doctor Accounts', short: 'Doctors', to: '/admin/doctors', icon: Stethoscope },
     { label: 'Clinical limits', short: 'Limits', to: '/admin/clinical-limits', icon: Gauge },
+    ...(FOOD_ADMIN ? [{ label: 'Food values', short: 'Foods', to: '/admin/food-values', icon: Apple }] : []),
   ],
 };
 

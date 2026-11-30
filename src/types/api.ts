@@ -378,6 +378,16 @@ export interface FoodOption {
   proteinG?: number | null;
 }
 
+/** Draft (behind VITE_FOOD_ADMIN): one row of the admin-editable food list. */
+export interface FoodRefItem {
+  id: Id;
+  group: string;
+  name: string;
+  serving: string;
+  kcal: number;
+  proteinG: number;
+}
+
 export interface MealSlot {
   code: string;
   label: BiText;
