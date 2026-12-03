@@ -587,7 +587,7 @@ describe('diet plan page: per-food kcal and protein', () => {
     const withValues = {
       ...plan,
       slots: [
-        plan.slots[0]!,
+        { ...plan.slots[0]!, options: [{ ...plan.slots[0]!.options[0]!, kcal: 180, proteinG: 3 }] },
         {
           ...plan.slots[1]!,
           options: [
@@ -612,7 +612,7 @@ describe('diet plan page: per-food kcal and protein', () => {
     expect(body.slots[1]!.options[0]).toEqual({ code: 'ROTI', label: { en: 'Roti', hi: 'रोटी' }, quantity: '2 × 1 medium (30 g)', kind: 'OPTION', kcal: 160, proteinG: 6 });
   });
 
-  it('keeps an old plan with no food values editable at its saved meal kcal', async () => {
+  it('shows an old plan with no food values at its saved meal kcal', async () => {
     const user = userEvent.setup();
     await renderPage();
     await user.click(mealParts('Lunch').header);
@@ -620,10 +620,35 @@ describe('diet plan page: per-food kcal and protein', () => {
     expect(panel.getByLabelText('kcal')).not.toHaveAttribute('readonly');
     expect(panel.getByLabelText('kcal')).toHaveValue(800);
     expect(panel.getAllByText('Add kcal and protein to every food to total this meal')).toHaveLength(2);
+  });
+
+  it('will not save until every food has kcal and protein, and opens the meal that is missing them', async () => {
+    const user = userEvent.setup();
+    await renderPage();
+    const breakfast = mealParts('Breakfast');
+    expect(breakfast.header).toHaveAttribute('aria-expanded', 'false');
+
     await user.click(screen.getByRole('button', { name: 'Save diet plan' }));
-    const [, body] = updatePlan.mock.calls[0] as [string, { slots: { kcal: number; options: object[] }[] }];
-    expect(body.slots[1]!.kcal).toBe(800);
-    expect(body.slots[1]!.options[0]).toMatchObject({ kcal: null, proteinG: null });
+
+    expect(updatePlan).not.toHaveBeenCalled();
+    expect(breakfast.header).toHaveAttribute('aria-expanded', 'true');
+    expect(within(breakfast.panel).getByLabelText('Food kcal')).toHaveFocus();
+  });
+
+  it('saves once every food has values, with each meal as the sum of its foods', async () => {
+    const user = userEvent.setup();
+    await renderPage();
+    const fill = (label: string, values: string[]) =>
+      screen.getAllByLabelText(label).forEach((el, n) => fireEvent.change(el, { target: { value: values[n] } }));
+    fill('Food kcal', ['180', '240', '60']);
+    fill('Food protein (g)', ['3', '9', '3']);
+
+    await user.click(screen.getByRole('button', { name: 'Save diet plan' }));
+
+    const [, body] = updatePlan.mock.calls[0] as [string, { slots: { kcal: number; proteinG: number; options: object[] }[] }];
+    expect(body.slots[0]).toMatchObject({ kcal: 180, proteinG: 3 });
+    expect(body.slots[1]).toMatchObject({ kcal: 300, proteinG: 12 });
+    expect(body.slots[1]!.options[1]).toMatchObject({ kcal: 60, proteinG: 3 });
   });
 });
 

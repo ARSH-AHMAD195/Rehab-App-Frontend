@@ -423,7 +423,7 @@ export interface MealTotals {
   slotsEaten: number;
 }
 
-/** A slot counts its full calories and protein once anything in it is ticked. */
+/** Totals count only the ticked foods when every food in a slot has kcal and protein; otherwise the whole slot once anything in it is ticked (backend `slotIntake`). */
 export interface MealDay {
   date: string;
   timeZone: string;
