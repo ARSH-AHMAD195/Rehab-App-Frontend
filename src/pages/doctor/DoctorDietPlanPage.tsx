@@ -373,6 +373,7 @@ const DietPlanForm = ({ patientId, plan }: { patientId: string; plan: DietPlan }
                                       <Field label="Food kcal" error={err(`${at}.kcal`)}>
                                         <Input
                                           name={`${at}.kcal`}
+                                          required
                                           type="number"
                                           inputMode="numeric"
                                           min="0"
@@ -385,6 +386,7 @@ const DietPlanForm = ({ patientId, plan }: { patientId: string; plan: DietPlan }
                                       <Field label="Food protein (g)" error={err(`${at}.proteinG`)}>
                                         <Input
                                           name={`${at}.proteinG`}
+                                          required
                                           type="number"
                                           inputMode="decimal"
                                           min="0"

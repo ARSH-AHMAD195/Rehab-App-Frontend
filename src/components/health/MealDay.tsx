@@ -32,7 +32,7 @@ export const IntakeBars = ({ day }: { day: MealDay }) => (
 
 /**
  * Each meal slot and its foods. With `onToggle` the patient ticks what they ate; without it, read-only (doctor).
- * A slot counts its whole calories and protein once anything in it is ticked.
+ * The day's totals come from the backend: only the ticked foods count once every food in a slot has kcal and protein.
  */
 export const MealSlots = ({ day, onToggle, busySlot }: { day: MealDay; onToggle?: (slot: Slot, code: string, ticked: boolean) => void; busySlot?: string | null }) => (
   <div className="grid gap-4 lg:grid-cols-2">
